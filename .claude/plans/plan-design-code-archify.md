@@ -242,7 +242,7 @@ Eval trial turn:
 - [x] Add `skills/design-code/references/archify-pages.md` with the grammar limits, both page mappings, render command and failure handling
 - [x] Rewrite `## Review pages` in `skills/design-code/SKILL.md`, update compatibility, phase 3 feedback rounds, phase 4 page link, version 0.11
 - [x] Update `README.md`: design-code row and install note (archify optional, no lavish)
-- [ ] Add `evals/design-code/check_pages.py` (`rendered_pages`, `external_loads`, `page_report`, `main`) and run it on a probe archify page and an iteration-6 run
+- [x] Add `evals/design-code/check_pages.py` (`rendered_pages`, `external_loads`, `page_report`, `main`) and run it on a probe archify page and an iteration-6 run
 - [ ] Extend `check_citations.py` with `DRAFT_SOURCE` and run it on a draft with sources
 - [ ] Update `run_trial.py` (`SKILL_SOURCES`, `output_rules`, `changed_files`, `collect_outputs`, simulated-user artifacts) and `configs.json` (design-code: archify, `output_rules`)
 - [ ] Update `blind.py`, `grader.md`, `judge.md` and `export_results.py` (`pages.json`) for drafts as pages
