@@ -51,6 +51,8 @@ def main():
         configs = sorted(p.parent.parent.name for p in scenario.glob(f"*/run-{run}/outputs"))
         rng.shuffle(configs)
         target = iteration / "blind" / f"run-{run}" / scenario.name
+        if (target / "verdict.json").exists():
+            sys.exit(f"{target} already holds a judge verdict; move it away to blind this run again")
         shutil.rmtree(target, ignore_errors=True)
         key = {}
         for label, config in zip(LABELS, configs):
