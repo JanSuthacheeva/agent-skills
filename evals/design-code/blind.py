@@ -45,14 +45,16 @@ def main():
     run = sys.argv[2] if len(sys.argv) > 2 else "1"
     rng = random.Random(int(sys.argv[3]) if len(sys.argv) > 3 else 0)
     only = sys.argv[4] if len(sys.argv) > 4 else ""
-    for scenario in sorted(iteration.glob("eval-*")):
-        if only not in scenario.name:
-            continue
+    blind = iteration / "blind" / f"run-{run}"
+    scenarios = [s for s in sorted(iteration.glob("eval-*")) if only in s.name]
+    judged = [blind / s.name for s in scenarios if (blind / s.name / "verdict.json").exists()]
+    if judged:
+        sys.exit("\n".join(f"{target} already holds a judge verdict; move it away to blind this run again"
+                           for target in judged))
+    for scenario in scenarios:
         configs = sorted(p.parent.parent.name for p in scenario.glob(f"*/run-{run}/outputs"))
         rng.shuffle(configs)
-        target = iteration / "blind" / f"run-{run}" / scenario.name
-        if (target / "verdict.json").exists():
-            sys.exit(f"{target} already holds a judge verdict; move it away to blind this run again")
+        target = blind / scenario.name
         shutil.rmtree(target, ignore_errors=True)
         key = {}
         for label, config in zip(LABELS, configs):

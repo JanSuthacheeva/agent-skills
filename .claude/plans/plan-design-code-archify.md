@@ -173,6 +173,8 @@ def citations(outputs: Path): ...   # yields CITATION and DRAFT_SOURCE matches
 ### `evals/design-code/blind.py` (modified)
 
 Copies `*.archify.md` as `page-N.archify.md`; they are not counted as `plan-N.md`.
+Leaves out the `.md` source of a hand-built page (same stem as an `.html`). Exits before
+writing anything when any selected scenario already holds a `verdict.json`.
 
 ### `evals/design-code/grader.md`, `evals/design-code/judge.md` (modified)
 
