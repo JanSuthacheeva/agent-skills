@@ -87,9 +87,9 @@ layout, where v0.6 wrote every page's HTML itself.
 # iteration-7: link the other methods' iteration-6 runs in, then
 CONFIGS=design-code evals/design-code/run_iteration.sh <run-dir> 1 3
 for run in <run-dir>/eval-*/design-code/run-1; do
-  evals/design-code/check_pages.py "$run"
-  evals/design-code/check_citations.py "$run" > "$run/citations.json"
+  python3 evals/design-code/check_pages.py "$run"
+  python3 evals/design-code/check_citations.py "$run" > "$run/citations.json"
 done
 # grade every run with grader.md, then
-evals/design-code/blind.py <run-dir> 1 0
+python3 evals/design-code/blind.py <run-dir> 1 0
 ```
