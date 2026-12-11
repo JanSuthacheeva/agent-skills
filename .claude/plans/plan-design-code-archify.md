@@ -99,6 +99,12 @@ Implementation mapping:
 8. Assumptions -> ordered list.
 9. Open questions -> ordered list, each with its recommended answer.
 
+Added after the end-to-end check: how to fold a self-call into the next `@sequence`
+message, the fence-title syntax, `@steps` row columns, a Data panel with no changes,
+that writing warnings still pass but get fixed, the two expected Artifact publish
+warnings (no `claude:search` tag, inert Export), and that `style=clean` holds even when
+the user's instructions name a design system.
+
 ### `evals/design-code/check_pages.py` (new)
 
 ```python
@@ -251,4 +257,4 @@ Eval trial turn:
 - [x] Update `blind.py`, `grader.md`, `judge.md` and `export_results.py` (`pages.json`) for drafts as pages
 - [x] Run the paid trials: iteration-7 with the other methods' iteration-6 runs linked in, `CONFIGS=design-code`, one run on each scenario; grade, run `check_pages.py`, blind-judge run 1
 - [x] Write `evals/design-code/results/claude-code/archify-check.md` and link it from the README row
-- [ ] End to end: run design-code in Claude Code on a small request; both pages render clean from archify Markdown, publish as Artifacts and open on the phone; repeat once with archify hidden to see the hand-built fallback
+- [x] End to end: run design-code in Claude Code on a small request; both pages render clean from archify Markdown, publish as Artifacts and open on the phone; repeat once with archify hidden to see the hand-built fallback
