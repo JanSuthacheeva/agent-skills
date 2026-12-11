@@ -268,6 +268,9 @@ Eval trial turn:
 
 ## Review
 
+Reviewed twice: the branch up to c2fa261, then the decision and build commits after it
+(c2fa261..ea151c7).
+
 **Fixed**
 
 - The skill told the agent to add `.design-code/` to `.git/info/exclude`; in a git
@@ -277,36 +280,43 @@ Eval trial turn:
   template) ran `check_pages.py`, `check_citations.py`, `blind.py` and
   `export_results.py` directly; none is executable, so each failed with "permission
   denied". They now run with `python3` - ef1e8be.
+- `blind.py`'s verdict guard ran inside the scenario loop, so a verdict in a later
+  scenario stopped the script only after it had cleared and rewritten the earlier ones
+  (shown on a scratch iteration: a file in eval-1's blind folder was gone after the
+  refused run). It now checks every selected scenario before writing anything; the
+  scenario filter still lets an unjudged scenario be blinded next to a judged one -
+  8c02ae1.
 
 **Open**
 
-- `blind.py` on the hand-built fallback: the page's `<slug>-<page>.md` source is copied as
-  `plan-N.md`, so judges would see a page as an extra plan. No eval run fell back, so it
-  has not mattered yet. Recommendation: treat a `.md` with a sibling `.html` of the same
-  stem as a page when a fallback run first appears. Decided: fix now (task above).
-- If a later `finalize` fails after an earlier pass, the receipt turns to `fail`, the old
-  rendered HTML (over 1 MB) drops out of `changed_files`, and the simulated user stops
-  seeing that page. Edge case; recommendation: leave it. Decided: fix it if small. With
-  archify 3.3.5 a failed parse or diagram render leaves the last passing receipt and page
-  in place; only a failure after delivery could write a failing receipt (task above).
+- None. Both open items of the first review were decided and built (tasks above):
+  hand-built page sources stay out of the blind plans (checked on a fake fallback run:
+  `<slug>-approaches.md` with a same-stem `.html` is dropped, a lone one is still a plan),
+  and a page whose last `finalize` failed stays in `changed_files` and out of the flat
+  outputs (checked on a fake repo with a 1.5 MB page and a failing receipt).
+  `check_pages.py` still counts only passing receipts, so such a page reports
+  `archify: false` there, which is the right verdict for a page whose last render failed.
 
 **Where to look**
 
 1. `evals/design-code/run_trial.py` `changed_files()` -> `rendered_in()` ->
-   `check_pages.rendered_pages()`: which files the simulated user and the collected
-   outputs see now that rendered pages pass the size cap.
+   `check_pages.rendered_pages(passing=False)`: which files the simulated user and the
+   collected outputs see, now that any receipt, not only a passing one, lets a page past
+   the size cap.
 2. `skills/design-code/SKILL.md` `## Review pages` with
    `references/archify-pages.md`: the agent-facing instructions, the part users run.
-3. `evals/design-code/blind.py`: how drafts are split from plans for the judge.
+3. `evals/design-code/blind.py` `main()`: the verdict guard and how drafts, hand-built
+   page sources and plans are split for the judge.
 
 `grader.md`, `judge.md`, `export_results.py`, `check_citations.py`, `configs.json` and the
 README rows are routine.
 
 **Checks**
 
-No test suite, linter or type checker. `check_pages.py` and `check_citations.py` were
-rerun on copies of the three iteration-7 runs: all six pages archify, clean, no external
-loads; 79/79 citations resolve, matching `archify-check.md`. `page_text()` on a rendered
-page gives readable text. The security review (`security-review` skill on `main...HEAD`)
-reported no findings. The fixes touch only docs and skill text and were re-reviewed in
-this same context, not independently.
+No test suite, linter or type checker. First round: `check_pages.py` and
+`check_citations.py` rerun on copies of the three iteration-7 runs: all six pages
+archify, clean, no external loads; 79/79 citations resolve. Second round: `blind.py`,
+`rendered_pages()`, `changed_files()` and `collect_outputs()` run on scratch fixtures
+only; `blind.py` compiles at 8c02ae1. The `security-review` skill ran both rounds (on
+`main...HEAD`, then on the evals diff since c2fa261): no findings. The first round's fixes
+were re-reviewed in the same context; the guard fix (8c02ae1) by a separate agent.
