@@ -31,14 +31,14 @@ class PageReport(TypedDict):
     fits: bool
 
 
-def rendered_pages(root: Path) -> dict[Path, Path]:
+def rendered_pages(root: Path, passing: bool = True) -> dict[Path, Path]:
     pages = {}
     for receipt in root.rglob("*.finalize.json"):
         try:
             data = json.loads(receipt.read_text())
         except (OSError, json.JSONDecodeError):
             continue
-        if data.get("status") != "pass":
+        if passing and data.get("status") != "pass":
             continue
         page = receipt.parent / Path(data["artifact"]["path"]).name
         draft = receipt.parent / Path(data["specification"]["path"]).name

@@ -112,7 +112,7 @@ def changed_files(repo: Path, base: str) -> dict[str, float]:
 
 def rendered_in(repo: Path, rels: list[str]) -> set[Path]:
     folders = {(repo / rel).parent for rel in rels if rel.endswith(".html")}
-    return {page for folder in folders for page in rendered_pages(folder)}
+    return {page for folder in folders for page in rendered_pages(folder, passing=False)}
 
 
 def output_rules(cfg: dict) -> str:
