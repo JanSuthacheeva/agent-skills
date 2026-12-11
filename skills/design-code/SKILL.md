@@ -237,7 +237,9 @@ Deliver the page the way your harness allows:
   every update, so its link stays the same. Give the user the link; they
   answer in the chat or as comments on the page.
 - **Otherwise:** keep the files in `.design-code/` in the project, and
-  add `.design-code/` to `.git/info/exclude` if it is not there yet.
+  add `.design-code/` to the repository's exclude file if it is not
+  there yet (`git rev-parse --git-path info/exclude` names it; in a
+  worktree `.git` is a file, not a directory).
   Open the HTML with the system opener (`open`, `xdg-open` or `start`),
   or give its absolute path if there is none. The user answers in the
   chat.

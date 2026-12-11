@@ -58,7 +58,7 @@ Verified facts (probes, 2026-12-11, archify 3.3.5):
   - Deliver with an Artifact tool: files in the scratchpad, publish from the file, same
     artifact on update, give the link.
   - Deliver otherwise: files in `.design-code/` in the project (add `.design-code/` to
-    `.git/info/exclude` once if missing), open with the system opener, give the absolute
+    the exclude file `git rev-parse --git-path info/exclude` names, once if missing), open with the system opener, give the absolute
     path if none exists, the user answers in chat.
   - Phone-width readability stays.
 
@@ -243,7 +243,8 @@ Eval trial turn:
 - Paid runs: one design-code run on each of the three scenarios (about 15 USD), with
   `CONFIGS=design-code` and the other methods' iteration-6 runs linked in.
 - Results: v0.6 report stays the headline plus `archify-check.md`.
-- Page folder outside Claude Code: `.design-code/`, excluded via `.git/info/exclude`.
+- Page folder outside Claude Code: `.design-code/`, excluded via the repository's exclude file
+  (`git rev-parse --git-path info/exclude`, which also works in worktrees).
 - If auto mode blocks the eval runner, stop and say so; do not work around it.
 
 ## Tasks
