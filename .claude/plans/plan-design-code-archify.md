@@ -259,3 +259,46 @@ Eval trial turn:
 - [x] Run the paid trials: iteration-7 with the other methods' iteration-6 runs linked in, `CONFIGS=design-code`, one run on each scenario; grade, run `check_pages.py`, blind-judge run 1
 - [x] Write `evals/design-code/results/claude-code/archify-check.md` and link it from the README row
 - [x] End to end: run design-code in Claude Code on a small request; both pages render clean from archify Markdown, publish as Artifacts and open on the phone; repeat once with archify hidden to see the hand-built fallback
+
+## Review
+
+**Fixed**
+
+- The skill told the agent to add `.design-code/` to `.git/info/exclude`; in a git
+  worktree `.git` is a file, so that path does not exist (shown in this worktree). It now
+  names the file via `git rev-parse --git-path info/exclude` - 6104a5a.
+- The reproduction steps in `archify-check.md` (and the v0.6 README and its `report.md`
+  template) ran `check_pages.py`, `check_citations.py`, `blind.py` and
+  `export_results.py` directly; none is executable, so each failed with "permission
+  denied". They now run with `python3` - ef1e8be.
+
+**Open**
+
+- `blind.py` on the hand-built fallback: the page's `<slug>-<page>.md` source is copied as
+  `plan-N.md`, so judges would see a page as an extra plan. No eval run fell back, so it
+  has not mattered yet. Recommendation: treat a `.md` with a sibling `.html` of the same
+  stem as a page when a fallback run first appears.
+- If a later `finalize` fails after an earlier pass, the receipt turns to `fail`, the old
+  rendered HTML (over 1 MB) drops out of `changed_files`, and the simulated user stops
+  seeing that page. Edge case; recommendation: leave it.
+
+**Where to look**
+
+1. `evals/design-code/run_trial.py` `changed_files()` -> `rendered_in()` ->
+   `check_pages.rendered_pages()`: which files the simulated user and the collected
+   outputs see now that rendered pages pass the size cap.
+2. `skills/design-code/SKILL.md` `## Review pages` with
+   `references/archify-pages.md`: the agent-facing instructions, the part users run.
+3. `evals/design-code/blind.py`: how drafts are split from plans for the judge.
+
+`grader.md`, `judge.md`, `export_results.py`, `check_citations.py`, `configs.json` and the
+README rows are routine.
+
+**Checks**
+
+No test suite, linter or type checker. `check_pages.py` and `check_citations.py` were
+rerun on copies of the three iteration-7 runs: all six pages archify, clean, no external
+loads; 79/79 citations resolve, matching `archify-check.md`. `page_text()` on a rendered
+page gives readable text. The security review (`security-review` skill on `main...HEAD`)
+reported no findings. The fixes touch only docs and skill text and were re-reviewed in
+this same context, not independently.
