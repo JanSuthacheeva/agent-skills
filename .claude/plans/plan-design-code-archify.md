@@ -259,6 +259,8 @@ Eval trial turn:
 - [x] Run the paid trials: iteration-7 with the other methods' iteration-6 runs linked in, `CONFIGS=design-code`, one run on each scenario; grade, run `check_pages.py`, blind-judge run 1
 - [x] Write `evals/design-code/results/claude-code/archify-check.md` and link it from the README row
 - [x] End to end: run design-code in Claude Code on a small request; both pages render clean from archify Markdown, publish as Artifacts and open on the phone; repeat once with archify hidden to see the hand-built fallback
+- [ ] Review: `blind.py` treats a `.md` with a same-stem `.html` beside it as a page (`page-N.md`), so hand-built fallback pages are not judged as plans; check on a fake fallback run
+- [ ] Review: keep the last rendered page visible to the simulated user when a later render fails: `rendered_pages(root, passing=True)`, with `run_trial.rendered_in` passing `passing=False`; check with a fake failing receipt
 
 ## Review
 
@@ -277,10 +279,12 @@ Eval trial turn:
 - `blind.py` on the hand-built fallback: the page's `<slug>-<page>.md` source is copied as
   `plan-N.md`, so judges would see a page as an extra plan. No eval run fell back, so it
   has not mattered yet. Recommendation: treat a `.md` with a sibling `.html` of the same
-  stem as a page when a fallback run first appears.
+  stem as a page when a fallback run first appears. Decided: fix now (task above).
 - If a later `finalize` fails after an earlier pass, the receipt turns to `fail`, the old
   rendered HTML (over 1 MB) drops out of `changed_files`, and the simulated user stops
-  seeing that page. Edge case; recommendation: leave it.
+  seeing that page. Edge case; recommendation: leave it. Decided: fix it if small. With
+  archify 3.3.5 a failed parse or diagram render leaves the last passing receipt and page
+  in place; only a failure after delivery could write a failing receipt (task above).
 
 **Where to look**
 
