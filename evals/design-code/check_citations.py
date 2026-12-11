@@ -10,12 +10,15 @@ import sys
 from pathlib import Path
 
 CITATION = re.compile(r"([\w./-]+\.[a-z]{1,5}):(\d+)(?:[-–](\d+))?")
+DRAFT_SOURCE = re.compile(r"path=([\w./-]+) lines=(\d+):(\d+)")
 
 
 def citations(outputs: Path):
     for path in outputs.rglob("*"):
         if path.suffix in {".html", ".md"}:
-            yield from CITATION.findall(path.read_text(errors="ignore"))
+            text = path.read_text(errors="ignore")
+            yield from CITATION.findall(text)
+            yield from DRAFT_SOURCE.findall(text)
 
 
 def resolve(repo: Path, name: str):

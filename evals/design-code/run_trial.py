@@ -17,6 +17,8 @@ import time
 from html.parser import HTMLParser
 from pathlib import Path
 
+from check_pages import rendered_pages
+
 HERE = Path(__file__).resolve().parent
 EXECUTOR_MODEL = os.environ.get("MODEL", "claude-opus-5-5")
 USER_MODEL = os.environ.get("USER_MODEL", "claude-sonnet-5-5")
@@ -31,6 +33,7 @@ MAX_COLLECT_BYTES = 1_000_000
 BILLED_INPUT = ("input_tokens", "cache_creation_input_tokens")
 TOKEN_KINDS = BILLED_INPUT + ("output_tokens", "cache_read_input_tokens")
 SKILL_SOURCES = {
+    "archify": Path.home() / ".claude" / "skills" / "archify",
     "lavish": Path.home() / ".claude" / "skills" / "lavish",
     "design-code": HERE.parent.parent / "skills" / "design-code",
 }
@@ -100,13 +103,20 @@ def changed_files(repo: Path, base: str) -> dict[str, float]:
     git = lambda *args: subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True).stdout
     status = [line[3:].strip('"') for line in git("status", "--porcelain", "-uall", "--ignored").splitlines()]
     committed = git("diff", "--name-only", base).splitlines()
-    files = {}
-    for rel in status + committed:
-        path = repo / rel
-        if (path.is_file() and ".git/" not in rel and not rel.startswith(".claude/skills/")
-                and path.stat().st_size <= MAX_COLLECT_BYTES):
-            files[rel] = path.stat().st_mtime
-    return files
+    rels = [rel for rel in status + committed
+            if (repo / rel).is_file() and ".git/" not in rel and not rel.startswith(".claude/skills/")]
+    rendered = rendered_in(repo, rels)
+    return {rel: (repo / rel).stat().st_mtime for rel in rels
+            if (repo / rel).stat().st_size <= MAX_COLLECT_BYTES or repo / rel in rendered}
+
+
+def rendered_in(repo: Path, rels: list[str]) -> set[Path]:
+    folders = {(repo / rel).parent for rel in rels if rel.endswith(".html")}
+    return {page for folder in folders for page in rendered_pages(folder, passing=False)}
+
+
+def output_rules(cfg: dict) -> str:
+    return cfg.get("output_rules", OUTPUT_RULES)
 
 
 def executor_settings(cfg: dict) -> str:
@@ -127,7 +137,7 @@ def run_executor(message: str, session: str | None, cfg: dict, repo: Path) -> di
             "--setting-sources", "project,local",
             "--strict-mcp-config", "--mcp-config", '{"mcpServers": {}}',
             "--allowedTools", *ALLOWED_TOOLS,
-            "--append-system-prompt", OUTPUT_RULES, "--disallowedTools", "AskUserQuestion"]
+            "--append-system-prompt", output_rules(cfg), "--disallowedTools", "AskUserQuestion"]
     if session:
         args += ["--resume", session]
     return claude(args, repo)
@@ -229,12 +239,14 @@ def clone_fixture(fixture: dict, repo: Path):
 
 
 def collect_outputs(repo: Path, base: str, outputs: Path):
-    for rel in changed_files(repo, base):
+    changed = changed_files(repo, base)
+    rendered = rendered_in(repo, list(changed))
+    for rel in changed:
         src = repo / rel
         dest = outputs / "files" / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dest)
-        if src.suffix in PLAN_SUFFIXES:
+        if src.suffix in PLAN_SUFFIXES and src not in rendered:
             flat = outputs / rel.replace("/", "__").lstrip(".")
             shutil.copy2(src, flat)
 
@@ -269,7 +281,8 @@ def main():
 
         now = changed_files(repo, base)
         artifacts = {rel: page_text(repo / rel) for rel, mtime in now.items()
-                     if Path(rel).suffix in PLAN_SUFFIXES and seen.get(rel) != mtime}
+                     if Path(rel).suffix in PLAN_SUFFIXES and not rel.endswith(".archify.md")
+                     and seen.get(rel) != mtime}
         seen = now
 
         answer = run_user(scenario, conversation, artifacts, run_dir)
@@ -283,7 +296,7 @@ def main():
 
     collect_outputs(repo, base, outputs)
     touched = [rel for rel in changed_files(repo, base)
-               if Path(rel).suffix not in PLAN_SUFFIXES and not rel.startswith(".lavish/")]
+               if Path(rel).suffix not in PLAN_SUFFIXES and not rel.startswith((".lavish/", ".design-code/"))]
     ignored = set(subprocess.run(["git", "check-ignore", "--stdin"], cwd=repo, input="\n".join(touched),
                                  capture_output=True, text=True).stdout.splitlines())
     touched_code = sorted(rel for rel in touched if rel not in ignored)

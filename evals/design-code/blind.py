@@ -2,11 +2,13 @@
 
 Usage: blind.py <iteration-dir> [run=1] [seed=0] [scenario-substring]
 
-Writes <iteration>/blind/run-<run>/<scenario>/<label>/page-N.html|plan-N.md
-with a judge-prompt.md next to them, and the label-to-config key to
-<iteration>/blind-keys/run-<run>/<scenario>.json, outside the directory
-judges can see. The transcript is left out because its
-first line names the method.
+Writes <iteration>/blind/run-<run>/<scenario>/<label>/page-N.html,
+page-N.archify.md (a page as the archify draft it was rendered from) or
+plan-N.md, with a judge-prompt.md next to them, and the label-to-config
+key to <iteration>/blind-keys/run-<run>/<scenario>.json, outside the
+directory judges can see. The transcript is left out because its first
+line names the method, and so is the Markdown source of a hand-built
+design-code page, since its HTML is the page.
 """
 
 import json
@@ -20,6 +22,7 @@ LABELS = ["W", "X", "Y", "Z"]
 HERE = Path(__file__).resolve().parent
 EVALS_FILE = Path(os.environ.get("EVALS_FILE", HERE / "evals.json"))
 COUNTS = {2: "two", 3: "three", 4: "four"}
+PAGE_NAMES = ("-approaches", "-implementation")
 
 
 def write_judge_prompt(scenario: Path, target: Path, labels: list[str]):
@@ -42,22 +45,31 @@ def main():
     run = sys.argv[2] if len(sys.argv) > 2 else "1"
     rng = random.Random(int(sys.argv[3]) if len(sys.argv) > 3 else 0)
     only = sys.argv[4] if len(sys.argv) > 4 else ""
-    for scenario in sorted(iteration.glob("eval-*")):
-        if only not in scenario.name:
-            continue
+    blind = iteration / "blind" / f"run-{run}"
+    scenarios = [s for s in sorted(iteration.glob("eval-*")) if only in s.name]
+    judged = [blind / s.name for s in scenarios if (blind / s.name / "verdict.json").exists()]
+    if judged:
+        sys.exit("\n".join(f"{target} already holds a judge verdict; move it away to blind this run again"
+                           for target in judged))
+    for scenario in scenarios:
         configs = sorted(p.parent.parent.name for p in scenario.glob(f"*/run-{run}/outputs"))
         rng.shuffle(configs)
-        target = iteration / "blind" / f"run-{run}" / scenario.name
+        target = blind / scenario.name
         shutil.rmtree(target, ignore_errors=True)
         key = {}
         for label, config in zip(LABELS, configs):
             outputs = scenario / config / f"run-{run}" / "outputs"
             dest = target / label
             dest.mkdir(parents=True)
-            for kind, suffix in (("page", ".html"), ("plan", ".md")):
-                files = sorted(f for f in outputs.iterdir() if f.suffix == suffix and f.name != "transcript.md")
-                for n, f in enumerate(files, 1):
-                    shutil.copy2(f, dest / f"{kind}-{n}{suffix}")
+            files = sorted(f for f in outputs.iterdir() if f.suffix in (".html", ".md") and f.name != "transcript.md")
+            pages = [f for f in files if f.suffix == ".html" or f.name.endswith(".archify.md")]
+            sources = [f for f in files if f.suffix == ".md" and f.stem.endswith(PAGE_NAMES)
+                       and f.with_suffix(".html") in files]
+            plans = [f for f in files if f not in pages and f not in sources]
+            for n, f in enumerate(pages, 1):
+                shutil.copy2(f, dest / f"page-{n}{'.archify.md' if f.suffix == '.md' else '.html'}")
+            for n, f in enumerate(plans, 1):
+                shutil.copy2(f, dest / f"plan-{n}.md")
             key[label] = config
         write_judge_prompt(scenario, target, list(key))
         keys = iteration / "blind-keys" / f"run-{run}"

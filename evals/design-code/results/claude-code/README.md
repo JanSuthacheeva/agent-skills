@@ -343,8 +343,8 @@ repeated with:
 evals/design-code/run_iteration.sh <run-dir> 3 4
 # this evaluation: CONFIGS=code-design, with the other methods' runs linked in
 # grade every run with grader.md, then for each run index:
-evals/design-code/blind.py <run-dir> <run> <seed>
-evals/design-code/export_results.py export <run-dir> evals/design-code/results/claude-code --version 0.6 --model claude-opus-5-5 --effort medium
+python3 evals/design-code/blind.py <run-dir> <run> <seed>
+python3 evals/design-code/export_results.py export <run-dir> evals/design-code/results/claude-code --version 0.6 --model claude-opus-5-5 --effort medium
 ```
 
 ## Sources
