@@ -250,5 +250,5 @@ Eval trial turn:
 - [x] Update `run_trial.py` (`SKILL_SOURCES`, `output_rules`, `changed_files`, `collect_outputs`, simulated-user artifacts) and `configs.json` (design-code: archify, `output_rules`)
 - [x] Update `blind.py`, `grader.md`, `judge.md` and `export_results.py` (`pages.json`) for drafts as pages
 - [x] Run the paid trials: iteration-7 with the other methods' iteration-6 runs linked in, `CONFIGS=design-code`, one run on each scenario; grade, run `check_pages.py`, blind-judge run 1
-- [ ] Write `evals/design-code/results/claude-code/archify-check.md` and link it from the README row
+- [x] Write `evals/design-code/results/claude-code/archify-check.md` and link it from the README row
 - [ ] End to end: run design-code in Claude Code on a small request; both pages render clean from archify Markdown, publish as Artifacts and open on the phone; repeat once with archify hidden to see the hand-built fallback
