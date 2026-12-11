@@ -129,7 +129,9 @@ def main() -> None: ...
 SKILL_SOURCES["archify"] = Path.home() / ".claude" / "skills" / "archify"
 
 def changed_files(repo: Path, base: str) -> dict[str, float]: ...
-    # rendered pages (rendered_pages(repo)) pass the MAX_COLLECT_BYTES cap
+    # rendered pages (rendered_in(repo, rels)) pass the MAX_COLLECT_BYTES cap
+def rendered_in(repo: Path, rels: list[str]) -> set[Path]: ...
+    # rendered_pages() over the folders of the changed .html files only
 def output_rules(cfg: dict) -> str: ...      # cfg.get("output_rules", OUTPUT_RULES)
 def run_executor(message, session, cfg, repo) -> dict: ...
     # --append-system-prompt output_rules(cfg)
@@ -139,6 +141,7 @@ def collect_outputs(repo: Path, base: str, outputs: Path): ...
 
 - The simulated user's `artifacts` leave out `*.archify.md` drafts and include rendered
   pages via `page_text` (what a reader sees).
+- `touched_code` leaves out `.design-code/`, as it does `.lavish/`.
 
 ### `evals/design-code/configs.json` (modified)
 
@@ -244,7 +247,7 @@ Eval trial turn:
 - [x] Update `README.md`: design-code row and install note (archify optional, no lavish)
 - [x] Add `evals/design-code/check_pages.py` (`rendered_pages`, `external_loads`, `page_report`, `main`) and run it on a probe archify page and an iteration-6 run
 - [x] Extend `check_citations.py` with `DRAFT_SOURCE` and run it on a draft with sources
-- [ ] Update `run_trial.py` (`SKILL_SOURCES`, `output_rules`, `changed_files`, `collect_outputs`, simulated-user artifacts) and `configs.json` (design-code: archify, `output_rules`)
+- [x] Update `run_trial.py` (`SKILL_SOURCES`, `output_rules`, `changed_files`, `collect_outputs`, simulated-user artifacts) and `configs.json` (design-code: archify, `output_rules`)
 - [ ] Update `blind.py`, `grader.md`, `judge.md` and `export_results.py` (`pages.json`) for drafts as pages
 - [ ] Run the paid trials: iteration-7 with the other methods' iteration-6 runs linked in, `CONFIGS=design-code`, one run on each scenario; grade, run `check_pages.py`, blind-judge run 1
 - [ ] Write `evals/design-code/results/claude-code/archify-check.md` and link it from the README row
