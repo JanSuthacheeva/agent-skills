@@ -259,8 +259,9 @@ Eval trial turn:
 - [x] Run the paid trials: iteration-7 with the other methods' iteration-6 runs linked in, `CONFIGS=design-code`, one run on each scenario; grade, run `check_pages.py`, blind-judge run 1
 - [x] Write `evals/design-code/results/claude-code/archify-check.md` and link it from the README row
 - [x] End to end: run design-code in Claude Code on a small request; both pages render clean from archify Markdown, publish as Artifacts and open on the phone; repeat once with archify hidden to see the hand-built fallback
-- [ ] Review: `blind.py` treats a `.md` with a same-stem `.html` beside it as a page (`page-N.md`), so hand-built fallback pages are not judged as plans; check on a fake fallback run
+- [x] Review: `blind.py` leaves out the Markdown source of a hand-built page (`<slug>-approaches.md` or `<slug>-implementation.md` with a same-stem `.html`), so it is not judged as a plan; check on a fake fallback run
 - [ ] Review: keep the last rendered page visible to the simulated user when a later render fails: `rendered_pages(root, passing=True)`, with `run_trial.rendered_in` passing `passing=False`; check with a fake failing receipt
+- [ ] Build: `blind.py` refuses to clear a scenario that already holds a `verdict.json` (rerunning it during this build deleted the iteration-7 verdicts, restored from the judge transcripts); check by rerunning on iteration-7
 
 ## Review
 
