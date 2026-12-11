@@ -1,7 +1,7 @@
 You are grading one run of a planning-method eval. Read /Users/jansuthacheeva/.claude/skills/skill-creator/agents/grader.md for the grading approach and output schema, with these specifics:
 
 Run dir: {run}
-- outputs/: the plan pages (HTML) and Markdown plans the method produced, plus outputs/transcript.md (the full conversation with a simulated user; use it for the preference and elicitation assertions).
+- outputs/: the plan pages and Markdown plans the method produced (a page comes as HTML, or as the `.archify.md` Markdown it was rendered from; `outputs/files/` holds the rendered HTML, which you need not read), plus outputs/transcript.md (the full conversation with a simulated user; use it for the preference and elicitation assertions).
 - repo/: the repository the plan is about. Verify the plan's claims against it.
 - citations.json: programmatic check of file:line citations. Zero citations is not a failure by itself; judge "grounded" on whether the plan's claims about the code are actually true (check at least five).
 - Assertions: the "assertions" array in {meta}. Hidden user preferences for this scenario are the "preferences" of eval id {id} in /Users/jansuthacheeva/projects/agent-skills/evals/design-code/evals.json.

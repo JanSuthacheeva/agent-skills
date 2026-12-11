@@ -57,6 +57,8 @@ def export_run(run, dst, private):
     meta = json.loads((run / "meta.json").read_text())
     meta.pop("session_id", None)
     (dst / "meta.json").write_text(json.dumps(meta, indent=2))
+    if (run / "pages.json").exists():
+        shutil.copy(run / "pages.json", dst / "pages.json")
     grading = json.loads((run / "grading.json").read_text())
     (dst / "grading.json").write_text(json.dumps(public_grading(grading, private), indent=2))
     if private:

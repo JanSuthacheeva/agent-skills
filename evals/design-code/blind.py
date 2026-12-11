@@ -2,8 +2,9 @@
 
 Usage: blind.py <iteration-dir> [run=1] [seed=0] [scenario-substring]
 
-Writes <iteration>/blind/run-<run>/<scenario>/<label>/page-N.html|plan-N.md
-with a judge-prompt.md next to them, and the label-to-config key to
+Writes <iteration>/blind/run-<run>/<scenario>/<label>/page-N.html,
+page-N.archify.md (a page as the archify draft it was rendered from) or
+plan-N.md, with a judge-prompt.md next to them, and the label-to-config key to
 <iteration>/blind-keys/run-<run>/<scenario>.json, outside the directory
 judges can see. The transcript is left out because its
 first line names the method.
@@ -54,10 +55,13 @@ def main():
             outputs = scenario / config / f"run-{run}" / "outputs"
             dest = target / label
             dest.mkdir(parents=True)
-            for kind, suffix in (("page", ".html"), ("plan", ".md")):
-                files = sorted(f for f in outputs.iterdir() if f.suffix == suffix and f.name != "transcript.md")
-                for n, f in enumerate(files, 1):
-                    shutil.copy2(f, dest / f"{kind}-{n}{suffix}")
+            files = sorted(f for f in outputs.iterdir() if f.suffix in (".html", ".md") and f.name != "transcript.md")
+            pages = [f for f in files if f.suffix == ".html" or f.name.endswith(".archify.md")]
+            plans = [f for f in files if f not in pages]
+            for n, f in enumerate(pages, 1):
+                shutil.copy2(f, dest / f"page-{n}{'.archify.md' if f.suffix == '.md' else '.html'}")
+            for n, f in enumerate(plans, 1):
+                shutil.copy2(f, dest / f"plan-{n}.md")
             key[label] = config
         write_judge_prompt(scenario, target, list(key))
         keys = iteration / "blind-keys" / f"run-{run}"

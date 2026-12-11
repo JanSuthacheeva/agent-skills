@@ -9,8 +9,11 @@ The request:
 The repository the plans are about is at `{repo}`. Use it to check the
 plans' claims about the existing code.
 
-The plans are in these directories, one per label. Each has the HTML
-review pages and the Markdown plan the method produced:
+The plans are in these directories, one per label. Each has the
+review pages and the Markdown plan the method produced. A review page
+comes either as HTML or as the Markdown it was rendered from
+(`page-N.archify.md`, in archify's draft format: `@` lines are diagrams,
+sources and tables the rendered page shows):
 
 {plans}
 
