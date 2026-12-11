@@ -4,10 +4,11 @@ Usage: blind.py <iteration-dir> [run=1] [seed=0] [scenario-substring]
 
 Writes <iteration>/blind/run-<run>/<scenario>/<label>/page-N.html,
 page-N.archify.md (a page as the archify draft it was rendered from) or
-plan-N.md, with a judge-prompt.md next to them, and the label-to-config key to
-<iteration>/blind-keys/run-<run>/<scenario>.json, outside the directory
-judges can see. The transcript is left out because its
-first line names the method.
+plan-N.md, with a judge-prompt.md next to them, and the label-to-config
+key to <iteration>/blind-keys/run-<run>/<scenario>.json, outside the
+directory judges can see. The transcript is left out because its first
+line names the method, and so is the Markdown source of a hand-built
+design-code page, since its HTML is the page.
 """
 
 import json
@@ -21,6 +22,7 @@ LABELS = ["W", "X", "Y", "Z"]
 HERE = Path(__file__).resolve().parent
 EVALS_FILE = Path(os.environ.get("EVALS_FILE", HERE / "evals.json"))
 COUNTS = {2: "two", 3: "three", 4: "four"}
+PAGE_NAMES = ("-approaches", "-implementation")
 
 
 def write_judge_prompt(scenario: Path, target: Path, labels: list[str]):
@@ -57,7 +59,9 @@ def main():
             dest.mkdir(parents=True)
             files = sorted(f for f in outputs.iterdir() if f.suffix in (".html", ".md") and f.name != "transcript.md")
             pages = [f for f in files if f.suffix == ".html" or f.name.endswith(".archify.md")]
-            plans = [f for f in files if f not in pages]
+            sources = [f for f in files if f.suffix == ".md" and f.stem.endswith(PAGE_NAMES)
+                       and f.with_suffix(".html") in files]
+            plans = [f for f in files if f not in pages and f not in sources]
             for n, f in enumerate(pages, 1):
                 shutil.copy2(f, dest / f"page-{n}{'.archify.md' if f.suffix == '.md' else '.html'}")
             for n, f in enumerate(plans, 1):
