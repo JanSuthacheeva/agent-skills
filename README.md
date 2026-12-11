@@ -8,7 +8,7 @@ Trying to keep the evals up to date and run them for different harnesses and mod
 
 | Skill | What it does | Eval results |
 |---|---|---|
-| [design-code](skills/design-code/SKILL.md) | Plans the code design of a change before any code exists: investigates the codebase, lets you pick between structurally different approaches, then lays out units, typed signatures, data and call chains (no function bodies) as HTML review pages (claude.ai Artifacts in Claude Code, [lavish](https://www.npmjs.com/package/lavish-axi) elsewhere) plus a Markdown plan. | [Claude Code, Opus 5.5, medium effort](evals/design-code/results/claude-code/README.md): judge score and assertions on par with `feature-dev` (34.7 vs 33.6 of 40, 77 vs 76 of 81) at about the same cost (2.90 vs 2.79 USD per run); most reviewable plans of four planning methods |
+| [design-code](skills/design-code/SKILL.md) | Plans the code design of a change before any code exists: investigates the codebase, lets you pick between structurally different approaches, then lays out units, typed signatures, data and call chains (no function bodies) as review pages written in Markdown and rendered with [archify](https://github.com/tt-a1i/archify) when installed (claude.ai Artifacts in Claude Code, local HTML elsewhere) plus a Markdown plan. | [Claude Code, Opus 5.5, medium effort](evals/design-code/results/claude-code/README.md): judge score and assertions on par with `feature-dev` (34.7 vs 33.6 of 40, 77 vs 76 of 81) at about the same cost (2.90 vs 2.79 USD per run); most reviewable plans of four planning methods |
 | [diagnose-bug](skills/diagnose-bug/SKILL.md) | Reproduces a reported bug end to end the way the user met it, proves its root cause by experiment and names what else is affected, including data already damaged, then writes a fix plan whose first task is a failing regression test and whose last reruns the reproduction. Changes no code; stops when the report does not reproduce. | [Claude Code, Opus 5.5 and Sonnet 5.5, medium effort](evals/diagnose-bug/results/claude-code/README.md): every trial with the skill reproduces through the tool and finds the cause, 9/9 on both models; without a skill 8/9 (Opus) and 3/9 (Sonnet), with `systematic-debugging` 9/9 and 7/9, the misses reproducing in a unit test only; only the skill leaves the code alone and hands over a fix plan |
 | [implement-plan](skills/implement-plan/SKILL.md) | Builds an approved plan task by task: tests first, one commit per task, the plan's names and signatures. Makes cheap deviations and writes them back into the plan, stops on expensive ones (stored data, public surface, user-visible behavior), ends with an end-to-end check and how the result works. | [Claude Code, Opus 5.5 and Sonnet 5.5, medium effort](evals/implement-plan/results/claude-code/README.md): Opus 9/9 trials pass with and without the skill; Sonnet 9/9 with, 1/9 without (changed a public file format, merged tasks, left the plan stale) |
 | [review-changes](skills/review-changes/SKILL.md) | Reviews a branch in a context that has not seen the implementation, alongside the harness's own security review (`/security-review` in Claude Code) where there is one, proves findings, fixes the cheap ones and re-reviews them, and reports what was fixed, what is open and where to look. | [Claude Code, Opus 5.5 and Sonnet 5.5, medium effort](evals/review-changes/results/claude-code/README.md): every condition repairs every planted defect; blind-judged owner report 36.0 of 40 vs 30.0 for a plain review and 22.0 for `/code-review` (Opus), 35.7 vs 29.3 and 23.1 (Sonnet), ranked first in 18 of 18 (v0.2). [v0.8 against v0.7](evals/review-changes/results/claude-code/README.md#6-version-comparison-v07-and-v08) (Opus, 8 scenarios, 5 with security defects): same detection, every planted defect fixed by both; judged report 33.6 vs 34.0 of 40, within noise; 0.79 vs 0.48 USD per run (+64%), median duration +8% |
@@ -44,10 +44,10 @@ npx skills add JanSuthacheeva/agent-skills --skill ship-fix
 npx skills add JanSuthacheeva/agent-skills --skill write-merge-request
 ```
 
-`design-code` publishes its review pages as claude.ai Artifacts when it runs in
-Claude Code, and otherwise opens them with the
-[lavish](https://www.npmjs.com/package/lavish-axi) skill, which it then expects
-to be installed as well.
+`design-code` renders its review pages with the
+[archify](https://github.com/tt-a1i/archify) skill when it is installed, and
+builds them by hand otherwise. It publishes them as claude.ai Artifacts in
+Claude Code and opens the local HTML elsewhere.
 
 Or clone the repo and link the skill into your skills directory, so updates
 arrive with `git pull`:
